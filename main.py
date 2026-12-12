@@ -43,13 +43,10 @@ def solve_batch(data: bytes) -> bytes:
         open_mask = int(grid.translate(_TAB), 2)
         start = 1 << (n - 1 - s_pos)
         goal = 1 << (n - 1 - e_pos)
-        # column masks in bit space (bit n-1-p for cell p = r*cols + c)
-        col_first = 0
-        col_last = 0
-        for r in range(rows_n):
-            base = n - 1 - r * cols
-            col_first |= 1 << base
-            col_last |= 1 << (base - cols + 1)
+        # column masks in bit space (bit n-1-p for cell p = r*cols + c);
+        # first-column bits form a geometric series with ratio 2**cols
+        col_first = (((1 << n) - 1) // ((1 << cols) - 1)) << (cols - 1)
+        col_last = col_first >> (cols - 1)
         not_first = ~col_first
         not_last = ~col_last
         visited = start
